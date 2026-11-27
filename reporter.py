@@ -20,9 +20,10 @@ def generate_output_report(result, output_filepath: str):
             person = result["pierre" if name == "Pierre" else "amelie"]
             delay = person["delay"]
             if delay > 0:
+                word = "minuto" if delay == 1 else "minutos"
                 f.write(
                     f"* {name} arranca en el minuto: {delay} "
-                    f"(Debe esperar {delay} minutos en su estación de origen)\n"
+                    f"(Debe esperar {delay} {word} en su estación de origen)\n"
                 )
             else:
                 f.write(f"* {name} arranca en el minuto: 0\n")

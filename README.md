@@ -24,6 +24,42 @@ También se pueden indicar rutas explícitas:
 python main.py ruta/input.txt ruta/output.txt
 ```
 
+## Visualizador (interfaz gráfica)
+
+```bash
+python viewer.py
+python viewer.py ruta/input.txt
+```
+
+Abre una ventana con `tkinter` (librería estándar, no requiere instalar nada).
+La vista principal imita un **plano de metro**:
+
+- las estaciones se ubican con un algoritmo de fuerzas y se dibujan como
+  círculos blancos; las de **transbordo** son más grandes;
+- los túneles se trazan en tramos **horizontales, verticales o diagonales a
+  45°**, coloreados por línea y separados cuando comparten estaciones;
+- las rutas de Pierre y Amélie se **resaltan** sobre la red;
+- dos fichas (`P` y `A`) recorren el plano minuto a minuto.
+
+El botón **Vista: Mapa / Vista: Círculo** alterna con el layout circular
+simple. El plano se reajusta si cambia el tamaño de la ventana.
+
+Controles:
+
+- **Reproducir / Pausa**: anima el recorrido minuto a minuto.
+- **Paso +1**: avanza un minuto.
+- **Reiniciar**: vuelve al minuto 0.
+- **Velocidad**: minutos simulados por segundo.
+- **Abrir input…**: carga otro `input.txt` sin cerrar la ventana.
+
+El panel derecho muestra el minuto actual, qué está haciendo cada personaje
+(esperando, en estación, transbordando o viajando en una línea) y el
+itinerario acumulado. `viewer.py` solo consume el resultado del solver: no
+modifica la lógica ni el formato de salida.
+
+Si el plan no existe (sin ruta o con colisiones inevitables), la ventana
+muestra el motivo en lugar de la animación.
+
 ## Formato de `input.txt`
 
 ```text
@@ -143,14 +179,15 @@ mensaje explicando el motivo.
 python -m unittest tests.test_project -v
 ```
 
-Las pruebas cubren: caso del enunciado, formato de salida, colisiones
-evitables e inevitables, túnel en sentido opuesto, excepción del búnker,
-línea cerrada, ventana de cierre, línea duplicada, falta de ruta y validaciones
-del parser.
+Las pruebas cubren: caso del enunciado (`tests/data/sample.txt`), formato de
+salida, colisiones evitables e inevitables, túnel en sentido opuesto, excepción
+del búnker, línea cerrada, ventana de cierre, línea duplicada, falta de ruta,
+validaciones del parser y la lógica de tiempos del visualizador.
 
 ## Estructura
 
 - `main.py`: punto de entrada.
+- `viewer.py`: interfaz gráfica con `tkinter`.
 - `graph.py`: estaciones, aristas y grafo.
 - `parser.py`: lectura y validación del input.
 - `restrictions.py`: cierres y duplicación de líneas.

@@ -22,7 +22,7 @@ def run_case(filename):
 
 class SampleTests(unittest.TestCase):
     def test_sample_input(self):
-        _, _, _, result = run_case("../../input.txt")
+        _, _, _, result = run_case("sample.txt")
         self.assertTrue(result["success"])
         self.assertEqual(result["t_max"], 20)
         self.assertEqual(result["pierre"]["delay"], 0)
@@ -31,7 +31,7 @@ class SampleTests(unittest.TestCase):
         self.assertEqual(result["amelie"]["cost"], 12)
 
     def test_output_format(self):
-        _, _, _, result = run_case("../../input.txt")
+        _, _, _, result = run_case("sample.txt")
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "output.txt"
             generate_output_report(result, output)
@@ -162,6 +162,32 @@ class ParserTests(unittest.TestCase):
             graph, mission, restrictions = load_input(path)
         self.assertEqual(len(graph.stations), 2)
         self.assertEqual(mission["origin_p"], 1)
+
+
+class ViewerTests(unittest.TestCase):
+    def test_timeline_covers_route(self):
+        import viewer
+
+        graph, _, _, result = run_case("collision.txt")
+        self.assertTrue(result["success"])
+        positions = {station_id: (station_id, station_id) for station_id in graph.stations}
+
+        for key in ("pierre", "amelie"):
+            person = result[key]
+            segments = viewer.build_timeline(graph, person["path"], person["delay"])
+            self.assertEqual(segments[0]["start"], 0)
+            self.assertEqual(segments[-1]["end"], result["t_max"])
+
+            previous_end = 0
+            for segment in segments:
+                self.assertGreaterEqual(segment["end"], segment["start"])
+                self.assertLessEqual(segment["start"], previous_end)
+                previous_end = segment["end"]
+
+            for minute in range(result["t_max"] + 1):
+                position, segment = viewer.position_at(segments, positions, minute)
+                self.assertIsNotNone(position)
+                self.assertIsNotNone(segment)
 
 
 if __name__ == "__main__":
